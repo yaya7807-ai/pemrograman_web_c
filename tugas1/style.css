@@ -1,0 +1,86 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background-color: #000000;
+}
+h1 {
+  color: #ffffff;
+  text-align: center;
+}
+form {
+  margin-bottom: 20px;
+  background: #28292b;
+  padding: 15px;
+  border-radius: 10px;
+  color: white;
+}
+form input {
+  margin: 5px 0;
+  border-radius: 5px;
+  padding: 8px;
+  width: calc(100% - 16px);
+  box-sizing: border-box;
+  background: #28292b;
+  border: 1px solid #ccc;
+  color: white;
+}
+form button {
+  padding: 10px 15px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+form button:hover {
+  background: #218838;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+table,
+th,
+td {
+  border: 2px solid #ddd;
+  padding: 10px;
+  text-align: center;
+  background-color: #28292b;
+  color: white;
+}
+button {
+  padding: 5px 10px;
+  margin-right: 5px;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button[data-edit] {
+  background-color: #007bff;
+  color: white;
+}
+button[data-edit]:hover {
+  background-color: #0056b3;
+}
+button[data-del] {
+  background-color: #dc3545;
+  color: white;
+}
+button[data-del]:hover {
+  background-color: #c82333;
+}
+button#btn-reset {
+  background-color: #6c757d;
+  color: white;
+}
+button#btn-reset:hover {
+  background-color: #5a6268;
+}
+/* Tambahan untuk input nomor */
+input#nomor {
+  margin: 5px 0;
+  padding: 8px;
+  width: calc(100% - 16px);
+  box-sizing: border-box;
+}
