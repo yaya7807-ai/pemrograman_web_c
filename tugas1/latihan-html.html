@@ -509,19 +509,32 @@
           // Convert ke JSON
           const imported = XLSX.utils.sheet_to_json(sheet);
 
-          // Tambahkan ke array data lama
+          let addedCount = 0;
           imported.forEach((row) => {
-            data.push({
-              id: autoId++,
-              nama: row.Nama || "",
-              nim: row.Nim || "",
-              nomor: row.Nomor || "",
-            });
+            // Cek apakah NIM atau Nomor sudah ada di data
+            const exists = data.some(
+              (m) => m.nim === row.Nim || m.nomor === row.Nomor
+            );
+
+            if (!exists) {
+              data.push({
+                id: autoId++,
+                nama: row.Nama || "",
+                nim: row.Nim || "",
+                nomor: row.Nomor || "",
+              });
+              addedCount++;
+            }
           });
 
           saveData(data);
           render();
-          alert("Data dari file berhasil dimasukkan!");
+
+          if (addedCount > 0) {
+            alert(`Berhasil menambahkan ${addedCount} data baru!`);
+          } else {
+            alert("Tidak ada data baru yang dimasukkan (semua sudah ada).");
+          }
         };
         reader.readAsArrayBuffer(file);
       });
