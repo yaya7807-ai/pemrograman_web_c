@@ -1,11 +1,15 @@
 body {
   font-family: Arial, sans-serif;
   margin: 20px;
-  background-color: #000000;
+  background-color: #171717;
 }
 h1 {
   color: #ffffff;
   text-align: center;
+}
+h2 {
+  color: #ffffff;
+  text-align: left;
 }
 form {
   margin-bottom: 20px;
@@ -26,14 +30,16 @@ form input {
 }
 form button {
   padding: 10px 15px;
-  background: #28a745;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  background: #218838;
   color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
 }
 form button:hover {
-  background: #218838;
+  background: #28a745;
 }
 table {
   width: 100%;
@@ -43,9 +49,10 @@ table {
 table,
 th,
 td {
-  border: 2px solid #ddd;
+  border: 1px solid #698b9a;
   padding: 10px;
-  text-align: center;
+  text-align: left;
+  padding-left: 20px;
   background-color: #28292b;
   color: white;
 }
@@ -57,18 +64,18 @@ button {
   cursor: pointer;
 }
 button[data-edit] {
-  background-color: #007bff;
+  background-color: #414071;
   color: white;
 }
 button[data-edit]:hover {
-  background-color: #0056b3;
+  background-color: #575597;
 }
 button[data-del] {
-  background-color: #dc3545;
+  background-color: #851621;
   color: white;
 }
 button[data-del]:hover {
-  background-color: #c82333;
+  background-color: #b42735;
 }
 button#btn-reset {
   background-color: #6c757d;
@@ -83,4 +90,95 @@ input#nomor {
   padding: 8px;
   width: calc(100% - 16px);
   box-sizing: border-box;
+}
+input#file {
+  margin: 5px 0;
+  padding: 8px;
+  width: calc(100% - 16px);
+  box-sizing: border-box;
+}
+/* Styling khusus untuk input search */
+#search {
+  margin: -15px 0;
+  padding: 8px;
+  border-radius: 5px;
+  width: calc(100% - 16px);
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  background: #28292b;
+  color: white;
+}
+#fileInput {
+  margin: 10px 0;
+  padding: 8px;
+  border-radius: 5px;
+  width: calc(100% - 16px);
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  background: #28292b;
+  color: white;
+}
+
+#search:focus {
+  outline: none;
+  border-color: #28a745; /* hijau saat fokus */
+  box-shadow: 0 0 5px #28a745;
+}
+
+label[for="search"] {
+  color: white;
+  font-weight: bold;
+}
+
+/* Styling untuk bagian sort */
+div label[for="sort"],
+div label[for="sort-order"] {
+  color: white;
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+/* Styling dropdown (select) */
+#sort,
+#sort-order {
+  margin: 5px;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  background: #28292b;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Efek hover */
+#sort:hover,
+#sort-order:hover {
+  border-color: #28a745;
+  box-shadow: 0 0 5px #28a745;
+}
+
+/* Efek fokus */
+#sort:focus,
+#sort-order:focus {
+  outline: none;
+  border-color: #28a745;
+  box-shadow: 0 0 5px #28a745;
+}
+
+/* Tombol Print PDF */
+#btnPrint {
+  background-color: #414071; /* biru muda */
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 10px 0;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+#btnPrint:hover {
+  background-color: #575597; /* lebih gelap saat hover */
 }

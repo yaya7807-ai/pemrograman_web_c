@@ -4,58 +4,300 @@
     <meta charset="UTF-8" />
     <title>CRUD Sederhana (HTML)</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
   </head>
   <body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
     <!-- Judul utama halaman -->
     <h1>Data Mahasiswa — CRUD Sederhana</h1>
 
     <!-- FORM INPUT MAHASISWA -->
     <form id="form-mahasiswa" autocomplete="off">
       <!-- Input Nama Mahasiswa -->
-      <div>
+      <div style="position: relative">
         <label for="nama">Nama:</label>
         <input type="text" id="nama" required placeholder="Masukkan nama" />
+        <span
+          id="clear-nama"
+          style="
+            position: absolute;
+            right: 25px;
+            top: 64%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #aaa;
+            font-size: 25px;
+            display: none;
+          "
+          >&times;</span
+        >
       </div>
 
       <!-- Input NIM Mahasiswa -->
-      <div>
+      <div style="position: relative">
         <label for="nim">NIM:</label>
         <input type="text" id="nim" required placeholder="Masukkan NIM" />
+        <span
+          id="clear-nim"
+          style="
+            position: absolute;
+            right: 25px;
+            top: 64%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #aaa;
+            font-size: 25px;
+            display: none;
+          "
+          >&times;</span
+        >
       </div>
 
       <!-- Hidden input untuk ID mahasiswa saat edit -->
       <input type="hidden" id="id" />
 
       <!-- Input Nomor telepon -->
-      <div>
+      <div style="position: relative">
         <label for="nomor">Nomor:</label>
         <input type="int" id="nomor" required placeholder="Masukkan nomor" />
+        <span
+          id="clear-nomor"
+          style="
+            position: absolute;
+            right: 25px;
+            top: 64%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #aaa;
+            font-size: 25px;
+            display: none;
+          "
+          >&times;</span
+        >
       </div>
 
       <!-- Tombol Aksi Form -->
       <div>
         <button type="submit" id="btn-simpan">Simpan</button>
-        <button type="button" id="btn-reset">Reset</button>
       </div>
+      <input type="file" id="fileInput" accept=".xlsx,.csv" />
+      <button id="btnImport">Masukkan</button>
     </form>
 
-    <!-- Tabel untuk menampilkan data mahasiswa -->
-    <h2>Daftar Mahasiswa</h2>
-    <table border="1" cellpadding="5">
+    <!-- Fitur Search Mahasiswa -->
+    <div style="margin: 20px 0">
+      <h2 for="search">Daftar mahasiswa:</h2>
+      <div style="position: relative; display: inline-block; width: 300px">
+        <input
+          type="text"
+          id="search"
+          placeholder=" Cari Nama, NIM, atau Telepon "
+          style="width: 100%; padding-right: 30px"
+        />
+        <span
+          id="clear-search"
+          style="
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #aaa;
+            font-size: 22px;
+            display: none;
+          "
+          >&times;</span
+        >
+      </div>
+    </div>
+    <button id="btnPrint">Print pdf</button>
+
+    <script>
+      const elSearch = document.getElementById("search");
+
+      elSearch.addEventListener("input", () => {
+        const keyword = elSearch.value.trim().toLowerCase();
+        let filtered = data;
+        if (keyword) {
+          filtered = data.filter(
+            (m) =>
+              m.nama.toLowerCase().includes(keyword) ||
+              m.nim.toLowerCase().includes(keyword) ||
+              m.nomor.toLowerCase().includes(keyword)
+          );
+        }
+        renderSearch(filtered);
+      });
+
+      function renderSearch(list) {
+        tbody.innerHTML = "";
+        if (list.length === 0) {
+          // Jika tidak ada hasil pencarian
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+      <td colspan="5" style="text-align:center; color: #ff6b6b;">
+        Data tidak ditemukan
+      </td>
+    `;
+          tbody.appendChild(tr);
+          return;
+        }
+        list.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${row.nama}</td>
+        <td>${row.nim}</td>
+        <td>${row.nomor}</td>
+        <td>
+          <button type="button" data-edit="${row.id}">Edit</button>
+          <button type="button" data-del="${row.id}">Hapus</button>
+        </td>
+      `;
+          tbody.appendChild(tr);
+        });
+      }
+    </script>
+    <!-- Fitur Sort Mahasiswa -->
+
+    <script>
+      const elSort = document.getElementById("sort");
+      const elSortOrder = document.getElementById("sort-order");
+
+      function sortData(list, key, order) {
+        return [...list].sort((a, b) => {
+          let valA = a[key].toLowerCase ? a[key].toLowerCase() : a[key];
+          let valB = b[key].toLowerCase ? b[key].toLowerCase() : b[key];
+
+          if (!isNaN(valA) && !isNaN(valB)) {
+            valA = Number(valA);
+            valB = Number(valB);
+          }
+
+          if (valA < valB) return order === "asc" ? -1 : 1;
+          if (valA > valB) return order === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+
+      function renderWithSort() {
+        let list = [...data];
+        if (sortKey) {
+          list = sortData(list, sortKey, sortOrder);
+        }
+        renderSearch(list); // pakai fungsi renderSearch supaya kompatibel dengan pencarian
+      }
+
+      // Event klik header
+      document.querySelectorAll("th[data-sort]").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.getAttribute("data-sort");
+          if (sortKey === key) {
+            // jika klik kolom yang sama, toggle urutan
+            sortOrder = sortOrder === "asc" ? "desc" : "asc";
+          } else {
+            sortKey = key;
+            sortOrder = "asc"; // reset ke asc kalau pindah kolom
+          }
+
+          // update style active
+          document
+            .querySelectorAll("th")
+            .forEach((el) => el.classList.remove("active"));
+          th.classList.add("active");
+
+          // update icon sesuai arah
+          document.querySelectorAll(".sort-icon").forEach((icon) => {
+            icon.textContent = "⇅";
+          });
+          th.querySelector(".sort-icon").textContent =
+            sortOrder === "asc" ? "⬆" : "⬇";
+
+          renderWithSort();
+        });
+      });
+
+      // panggil render ulang ketika init
+      renderWithSort();
+    </script>
+    <style>
+      th {
+        cursor: pointer;
+        user-select: none;
+      }
+      th.active {
+        background-color: #f0f0f0;
+      }
+    </style>
+
+    <!-- TABEL DATA MAHASISWA -->
+
+    <table border="1" cellpadding="5" id="tabelMahasiswa">
       <thead>
         <tr>
-          <th>#</th>
-          <th>Nama</th>
-          <th>NIM</th>
+          <th>No</th>
+          <th data-sort="nama">Nama <span class="sort-icon">⇅</span></th>
+          <th data-sort="nim">NIM <span class="sort-icon">⇅</span></th>
           <th>Telepon</th>
           <th>Aksi</th>
         </tr>
       </thead>
-      <tbody id="tbody">
-        <!-- Baris tabel akan dirender melalui JavaScript -->
-      </tbody>
+      <tbody id="tbody"></tbody>
     </table>
+    <script>
+      let sortKey = null;
+      let sortOrder = "asc";
 
+      function sortData(list, key, order) {
+        return [...list].sort((a, b) => {
+          let valA = a[key].toLowerCase ? a[key].toLowerCase() : a[key];
+          let valB = b[key].toLowerCase ? b[key].toLowerCase() : b[key];
+          if (!isNaN(valA) && !isNaN(valB)) {
+            valA = Number(valA);
+            valB = Number(valB);
+          }
+          if (valA < valB) return order === "asc" ? -1 : 1;
+          if (valA > valB) return order === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+
+      function renderWithSort() {
+        let list = [...data];
+        if (sortKey) {
+          list = sortData(list, sortKey, sortOrder);
+        }
+        renderSearch(list);
+      }
+
+      // Event klik header untuk sort
+      document.querySelectorAll("th[data-sort]").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.getAttribute("data-sort");
+          if (sortKey === key) {
+            sortOrder = sortOrder === "asc" ? "desc" : "asc";
+          } else {
+            sortKey = key;
+            sortOrder = "asc";
+          }
+
+          // Update ikon panah
+          document.querySelectorAll(".sort-icon").forEach((icon) => {
+            icon.textContent = "⇅";
+          });
+          th.querySelector(".sort-icon").textContent =
+            sortOrder === "asc" ? "⬆" : "⬇";
+
+          renderWithSort();
+        });
+      });
+
+      // Render awal
+      renderWithSort();
+    </script>
     <!-- SCRIPT JAVASCRIPT CRUD -->
     <script>
       // ------------------- PERSISTENSI DATA -------------------
@@ -80,7 +322,6 @@
       const elNim = document.getElementById("nim");
       const elNomor = document.getElementById("nomor");
       const tbody = document.getElementById("tbody");
-      const btnReset = document.getElementById("btn-reset");
 
       // ------------------- FUNGSI RENDER -------------------
       function render() {
@@ -134,11 +375,53 @@
         elNama.focus(); // Fokus ke input nama
       });
 
-      // ------------------- RESET FORM -------------------
-      btnReset.addEventListener("click", () => {
+      const btnClearNama = document.getElementById("clear-nama");
+
+      elNama.addEventListener("input", () => {
+        btnClearNama.style.display = elNama.value ? "block" : "none";
+      });
+
+      btnClearNama.addEventListener("click", () => {
         form.reset();
         elId.value = "";
         elNama.focus();
+        btnClearNama.style.display = "none";
+      });
+
+      const btnClearNim = document.getElementById("clear-nim");
+
+      elNim.addEventListener("input", () => {
+        btnClearNim.style.display = elNim.value ? "block" : "none";
+      });
+
+      btnClearNim.addEventListener("click", () => {
+        form.reset();
+        elId.value = "";
+        elNim.focus();
+        btnClearNim.style.display = "none";
+      });
+
+      const btnClearNomor = document.getElementById("clear-nomor");
+
+      elNomor.addEventListener("input", () => {
+        btnClearNomor.style.display = elNomor.value ? "block" : "none";
+      });
+
+      btnClearNomor.addEventListener("click", () => {
+        form.reset();
+        elId.value = "";
+        elNomor.focus();
+        btnClearNomor.style.display = "none";
+      });
+
+      const btnClearSearch = document.getElementById("clear-search");
+      elSearch.addEventListener("input", () => {
+        btnClearSearch.style.display = elSearch.value ? "block" : "none";
+      });
+      btnClearSearch.addEventListener("click", () => {
+        elSearch.value = "";
+        btnClearSearch.style.display = "none";
+        render(); // Tampilkan semua data kembali
       });
 
       // ------------------- HANDLER TOMBOL EDIT / HAPUS -------------------
@@ -171,6 +454,77 @@
 
       // ------------------- INIT -------------------
       render(); // Render tabel saat halaman pertama kali dibuka
+    </script>
+    <script>
+      document.getElementById("btnPrint").addEventListener("click", () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Judul
+        doc.setFontSize(16);
+        doc.text("Daftar Mahasiswa", 14, 15);
+
+        // ambil data tabel
+        const head = [["No", "Nama", "NIM", "Telepon"]];
+        const body = data.map((row, idx) => [
+          idx + 1,
+          row.nama,
+          row.nim,
+          row.nomor,
+        ]);
+
+        // generate tabel otomatis
+        doc.autoTable({
+          startY: 25,
+          head: head,
+          body: body,
+        });
+
+        // download file
+        doc.save("daftar_mahasiswa.pdf");
+      });
+    </script>
+    <script>
+      const fileInput = document.getElementById("fileInput");
+      const btnImport = document.getElementById("btnImport");
+
+      let importedData = []; // tempat simpan hasil baca file sebelum dimasukkan
+
+      btnImport.addEventListener("click", () => {
+        const file = fileInput.files[0];
+        if (!file) {
+          alert("Pilih file Excel/CSV dulu!");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataBinary = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(dataBinary, { type: "array" });
+
+          // Ambil sheet pertama
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+
+          // Convert ke JSON
+          const imported = XLSX.utils.sheet_to_json(sheet);
+
+          // Tambahkan ke array data lama
+          imported.forEach((row) => {
+            data.push({
+              id: autoId++,
+              nama: row.Nama || "",
+              nim: row.Nim || "",
+              nomor: row.Nomor || "",
+            });
+          });
+
+          saveData(data);
+          render();
+          alert("Data dari file berhasil dimasukkan!");
+        };
+        reader.readAsArrayBuffer(file);
+      });
     </script>
   </body>
 </html>
